@@ -1,0 +1,171 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "E1_Chat_v1",
+      "archetype": "The Electric Void",
+      "core_philosophy": "Glass, Light, and Infinite Depth. No flat surfaces.",
+      "theme_mode": "dark"
+    },
+    "typography": {
+      "font_family": {
+        "headings": "Outfit, sans-serif",
+        "body": "Manrope, sans-serif",
+        "code": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-4xl md:text-6xl font-bold tracking-tight",
+        "h2": "text-3xl md:text-4xl font-semibold tracking-tight",
+        "body_lg": "text-lg leading-relaxed",
+        "body_base": "text-base leading-relaxed text-gray-300",
+        "caption": "text-xs uppercase tracking-widest text-gray-500"
+      },
+      "imports": [
+        "@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600&family=Outfit:wght@400;500;700;900&display=swap');"
+      ]
+    },
+    "colors": {
+      "palette": {
+        "background": {
+          "default": "#030712",
+          "subtle": "#0b0f1a"
+        },
+        "primary": {
+          "from": "#6366f1",
+          "to": "#a855f7",
+          "gradient": "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"
+        },
+        "glass": {
+          "panel": "bg-gray-950/40 backdrop-blur-xl border border-white/10",
+          "input": "bg-gray-900/60 backdrop-blur-2xl border border-white/10 focus:border-indigo-500/50",
+          "sidebar": "bg-black/20 backdrop-blur-lg border-r border-white/5"
+        },
+        "text": {
+          "primary": "#f8fafc",
+          "secondary": "#94a3b8",
+          "muted": "#475569"
+        }
+      }
+    },
+    "layout": {
+      "grid_system": "Mobile-first flexbox. Sidebar (280px fixed on desktop, drawer on mobile) + Main Chat Area (flex-1).",
+      "spacing": {
+        "container_padding": "p-4 md:p-8",
+        "message_gap": "gap-6",
+        "section_gap": "gap-12"
+      },
+      "z_index": {
+        "background": "-10",
+        "content": "10",
+        "floating_input": "40",
+        "sidebar": "50",
+        "modal": "100"
+      }
+    },
+    "visual_enhancers": {
+      "glassmorphism": {
+        "heavy": "backdrop-blur-2xl bg-black/40 border border-white/10 shadow-2xl",
+        "light": "backdrop-blur-md bg-white/5 border border-white/5"
+      },
+      "gradients": {
+        "text_gradient": "bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 animate-gradient-x",
+        "border_gradient": "relative before:absolute before:inset-0 before:p-[1px] before:bg-gradient-to-r before:from-indigo-500 before:to-purple-500 before:content-[''] before:-z-10 before:rounded-xl"
+      },
+      "shadows": {
+        "neon": "shadow-[0_0_20px_rgba(99,102,241,0.3)]",
+        "glass": "shadow-[0_8px_32px_0_rgba(0,0,0,0.36)]"
+      }
+    },
+    "motion": {
+      "transitions": "transition-all duration-300 ease-out",
+      "animations": {
+        "float": "animate-float",
+        "pulse_slow": "animate-pulse-slow",
+        "slide_up": "animate-in slide-in-from-bottom-4 fade-in duration-500"
+      }
+    }
+  },
+  "components": {
+    "FloatingLinesBackground": {
+      "description": "A mesmerizing background of vertical lines that float upwards at different speeds.",
+      "specs": {
+        "container": "fixed inset-0 z-[-1] overflow-hidden bg-[#030712]",
+        "line": "absolute w-[1px] bg-gradient-to-b from-transparent via-indigo-500/20 to-transparent h-full",
+        "animation": "Use CSS keyframes to translate Y from 100% to -100% with infinite loop and varying delays."
+      },
+      "instructions": "Create 10-20 lines with random horizontal positions (left: X%) and random animation durations (10s-25s)."
+    },
+    "GradientText": {
+      "description": "Text that flows with a living gradient.",
+      "specs": {
+        "wrapper": "inline-block bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-[length:200%_auto]",
+        "animation": "animate-gradient (background-position movement)"
+      }
+    },
+    "GlassInput": {
+      "description": "A floating capsule for user input.",
+      "specs": {
+        "container": "relative w-full max-w-3xl mx-auto",
+        "input": "w-full bg-gray-900/50 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-4 text-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 shadow-2xl transition-all",
+        "button": "absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-white transition-colors shadow-lg shadow-indigo-500/20"
+      }
+    },
+    "Sidebar": {
+      "description": "Glassmorphic navigation panel.",
+      "specs": {
+        "desktop": "hidden md:flex flex-col w-[280px] h-screen fixed left-0 top-0 bg-black/40 backdrop-blur-xl border-r border-white/5 z-50",
+        "mobile": "fixed inset-y-0 left-0 z-50 w-3/4 bg-black/90 backdrop-blur-xl border-r border-white/10 transform transition-transform",
+        "item": "flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-all cursor-pointer group"
+      }
+    },
+    "ChatMessage": {
+      "description": "Individual message bubbles.",
+      "specs": {
+        "user_bubble": "bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-2xl rounded-tr-sm px-6 py-4 shadow-lg max-w-[85%]",
+        "ai_bubble": "bg-white/5 backdrop-blur-md border border-white/5 text-gray-100 rounded-2xl rounded-tl-sm px-6 py-4 shadow-sm max-w-[85%]",
+        "avatar": "w-8 h-8 rounded-full ring-2 ring-white/10 object-cover"
+      }
+    }
+  },
+  "assets": {
+    "images": {
+      "avatars": [
+        {
+          "url": "https://images.unsplash.com/photo-1709651669999-57741c9bf085?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwxfHxmdXR1cmlzdGljJTIwYWJzdHJhY3QlMjBhdmF0YXJ8ZW58MHx8fHwxNzY5NTc0Mjc2fDA&ixlib=rb-4.1.0&q=85",
+          "category": "ai_avatar",
+          "description": "Futuristic brain model for AI representation"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1688962943534-673ea28cc2be?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwzfHxmdXR1cmlzdGljJTIwYWJzdHJhY3QlMjBhdmF0YXJ8ZW58MHx8fHwxNzY5NTc0Mjc2fDA&ixlib=rb-4.1.0&q=85",
+          "category": "user_avatar",
+          "description": "Digital human head for user profile"
+        }
+      ],
+      "icons": {
+        "library": "lucide-react",
+        "required": ["Send", "Plus", "MessageSquare", "Search", "Menu", "X", "History", "Settings", "Sparkles"]
+      }
+    }
+  },
+  "instructions_to_main_agent": {
+    "step_1": "Install dependencies: `npm install framer-motion lucide-react clsx tailwind-merge`.",
+    "step_2": "Update `tailwind.config.js` to include the custom colors (void black, neon accents) and animations (float, gradient-x).",
+    "step_3": "Create the `FloatingLinesBackground` component first. It sets the mood. Ensure it has `z-index: -1`.",
+    "step_4": "Build the `Sidebar` with glassmorphism. It must be collapsible on mobile.",
+    "step_5": "Implement the `ChatInterface`. Use `framer-motion` for message entrance animations.",
+    "step_6": "Ensure the `Input` area is sticky at the bottom but floats above the content with a heavy blur.",
+    "step_7": "Use `GradientText` for the 'Welcome' or 'Hero' text in the empty state.",
+    "step_8": "Add `data-testid` to all interactive elements (buttons, inputs, list items)."
+  },
+  "universal_guidelines": {
+    "do_not": [
+      "Do NOT use solid gray backgrounds. Always use transparency + blur.",
+      "Do NOT use default scrollbars. Hide them or style them thin and dark.",
+      "Do NOT use generic 'blue' for links. Use the gradient text or neon indigo."
+    ],
+    "must_do": [
+      "MUST use `backdrop-blur` on all overlays.",
+      "MUST ensure text contrast is high (white on dark glass).",
+      "MUST add hover states that increase brightness or glow."
+    ]
+  }
+}
