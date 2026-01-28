@@ -14,19 +14,19 @@ export default function MessageBubble({ message, index }) {
     >
       <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
         isUser 
-          ? 'bg-gradient-to-br from-indigo-600 to-purple-700' 
+          ? 'bg-gradient-to-br from-purple-600 to-pink-600' 
           : 'bg-white/5 backdrop-blur-md border border-white/5'
       }`}>
         {isUser ? (
           <User className="w-4 h-4 text-white" />
         ) : (
-          <Sparkles className="w-4 h-4 text-indigo-400" />
+          <Sparkles className="w-4 h-4 text-purple-400" />
         )}
       </div>
 
       <div className={`max-w-[85%] md:max-w-[70%] ${
         isUser
-          ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-2xl rounded-tr-sm'
+          ? 'bg-gradient-to-br from-purple-600 to-pink-600 text-white rounded-2xl rounded-tr-sm'
           : 'bg-white/5 backdrop-blur-md border border-white/5 text-gray-100 rounded-2xl rounded-tl-sm'
       } px-6 py-4 shadow-lg`}>
         <p className="text-sm md:text-base leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
