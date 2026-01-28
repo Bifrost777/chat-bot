@@ -168,10 +168,14 @@ function App() {
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#030712] text-white">
       <FloatingLines
-        linesGradient={['#5227FF', '#FF9FFC', '#B19EEF']}
+        linesGradient={['#8B5CF6', '#EC4899', '#A78BFA', '#F472B6']}
         enabledWaves={['top', 'middle', 'bottom']}
-        lineCount={5}
-        lineDistance={5}
+        lineCount={[8, 6, 8]}
+        lineDistance={[4, 5, 4]}
+        topWavePosition={{ x: 15.0, y: 0.6, rotate: -0.5 }}
+        middleWavePosition={{ x: 8.0, y: 0.0, rotate: 0.3 }}
+        bottomWavePosition={{ x: 3.0, y: -0.8, rotate: 0.5 }}
+        animationSpeed={1.2}
         bendRadius={5}
         bendStrength={-0.5}
         interactive={true}
@@ -218,23 +222,24 @@ function App() {
           )}
         </div>
 
-        <div className="fixed bottom-0 left-0 md:left-[280px] right-0 p-4 md:p-8 bg-gradient-to-t from-[#030712] via-[#030712]/95 to-transparent">
+        <div className="fixed bottom-0 left-0 md:left-[280px] right-0 p-4 md:p-8 bg-gradient-to-t from-[#030712] via-[#030712]/80 to-transparent backdrop-blur-sm">
           <form onSubmit={handleSendMessage} className="max-w-4xl mx-auto">
             <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-600/20 via-pink-600/20 to-purple-600/20 rounded-2xl blur-xl"></div>
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Type your message..."
+                placeholder="Ask me anything or upload an image..."
                 data-testid="message-input"
                 disabled={isLoading}
-                className="w-full bg-gray-900/50 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-4 pr-14 text-base md:text-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 shadow-2xl transition-all disabled:opacity-50"
+                className="relative w-full bg-gray-900/40 backdrop-blur-2xl border border-white/20 rounded-2xl px-6 py-4 pr-14 text-base md:text-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 shadow-[0_8px_32px_0_rgba(139,92,246,0.15)] transition-all disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
                 data-testid="send-button"
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-white transition-colors shadow-lg shadow-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 rounded-xl text-white transition-all shadow-lg shadow-purple-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
