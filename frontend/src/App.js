@@ -196,7 +196,7 @@ function App() {
           {!currentChat || currentChat.messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center">
               <GradientText
-                colors={['#5227FF', '#FF9FFC', '#B19EEF']}
+                colors={['#8B5CF6', '#EC4899', '#F472B6', '#A78BFA']}
                 animationSpeed={8}
                 className="text-4xl md:text-6xl font-bold mb-4"
               >
