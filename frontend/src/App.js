@@ -1,52 +1,251 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
+import FloatingLines from './components/FloatingLines';
+import GradientText from './components/GradientText';
+import Sidebar from './components/Sidebar';
+import MessageBubble from './components/MessageBubble';
+import { Send, Loader2 } from 'lucide-react';
+import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
+function App() {
+  const [chats, setChats] = useState([]);
+  const [selectedChatId, setSelectedChatId] = useState(null);
+  const [currentChat, setCurrentChat] = useState(null);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [streamingMessage, setStreamingMessage] = useState('');
+  const messagesEndRef = useRef(null);
+  const [allChats, setAllChats] = useState([]);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   useEffect(() => {
-    helloWorldApi();
+    scrollToBottom();
+  }, [currentChat, streamingMessage]);
+
+  useEffect(() => {
+    loadChats();
   }, []);
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+  const loadChats = async () => {
+    try {
+      const response = await axios.get(`${API}/chats`);
+      setChats(response.data);
+      setAllChats(response.data);
+    } catch (error) {
+      console.error('Error loading chats:', error);
+    }
+  };
 
-function App() {
+  const handleNewChat = async () => {
+    try {
+      const response = await axios.post(`${API}/chat/new`, {
+        title: 'New Chat'
+      });
+      const newChat = response.data;
+      setChats([newChat, ...chats]);
+      setAllChats([newChat, ...allChats]);
+      setSelectedChatId(newChat.id);
+      setCurrentChat(newChat);
+    } catch (error) {
+      console.error('Error creating chat:', error);
+    }
+  };
+
+  const handleSelectChat = async (chatId) => {
+    try {
+      const response = await axios.get(`${API}/chat/${chatId}`);
+      setCurrentChat(response.data);
+      setSelectedChatId(chatId);
+    } catch (error) {
+      console.error('Error loading chat:', error);
+    }
+  };
+
+  const handleDeleteChat = async (chatId) => {
+    try {
+      await axios.delete(`${API}/chat/${chatId}`);
+      const updatedChats = chats.filter(chat => chat.id !== chatId);
+      setChats(updatedChats);
+      setAllChats(updatedChats);
+      if (selectedChatId === chatId) {
+        setSelectedChatId(null);
+        setCurrentChat(null);
+      }
+    } catch (error) {
+      console.error('Error deleting chat:', error);
+    }
+  };
+
+  const handleSearch = async (query) => {
+    if (!query.trim()) {
+      setChats(allChats);
+      return;
+    }
+
+    try {
+      const response = await axios.get(`${API}/chats/search/${encodeURIComponent(query)}`);
+      setChats(response.data);
+    } catch (error) {
+      console.error('Error searching chats:', error);
+    }
+  };
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    if (!input.trim() || isLoading) return;
+
+    let chatId = selectedChatId;
+
+    if (!chatId) {
+      const response = await axios.post(`${API}/chat/new`, { title: 'New Chat' });
+      chatId = response.data.id;
+      setSelectedChatId(chatId);
+      setCurrentChat(response.data);
+      setChats([response.data, ...chats]);
+      setAllChats([response.data, ...allChats]);
+    }
+
+    const messageContent = input;
+    setInput('');
+    setIsLoading(true);
+    setStreamingMessage('');
+
+    try {
+      const response = await fetch(`${API}/chat/${chatId}/message`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ content: messageContent }),
+      });
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              
+              if (data.type === 'token') {
+                setStreamingMessage(prev => prev + data.content);
+              } else if (data.type === 'done') {
+                setStreamingMessage('');
+                const updatedChat = await axios.get(`${API}/chat/${chatId}`);
+                setCurrentChat(updatedChat.data);
+                await loadChats();
+              } else if (data.type === 'title_update') {
+                await loadChats();
+              }
+            } catch (err) {
+              console.error('Error parsing SSE:', err);
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error sending message:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <div className="h-screen w-screen overflow-hidden bg-[#030712] text-white">
+      <FloatingLines
+        linesGradient={['#5227FF', '#FF9FFC', '#B19EEF']}
+        enabledWaves={['top', 'middle', 'bottom']}
+        lineCount={5}
+        lineDistance={5}
+        bendRadius={5}
+        bendStrength={-0.5}
+        interactive={true}
+        parallax={true}
+      />
+
+      <Sidebar
+        chats={chats}
+        onNewChat={handleNewChat}
+        onSelectChat={handleSelectChat}
+        selectedChatId={selectedChatId}
+        onDeleteChat={handleDeleteChat}
+        onSearch={handleSearch}
+      />
+
+      <div className="md:ml-[280px] h-full flex flex-col">
+        <div className="flex-1 overflow-y-auto px-4 md:px-8 pt-20 md:pt-8 pb-32">
+          {!currentChat || currentChat.messages.length === 0 ? (
+            <div className="h-full flex flex-col items-center justify-center text-center">
+              <GradientText
+                colors={['#5227FF', '#FF9FFC', '#B19EEF']}
+                animationSpeed={8}
+                className="text-4xl md:text-6xl font-bold mb-4"
+              >
+                Welcome to AI Chat
+              </GradientText>
+              <p className="text-gray-400 text-lg max-w-2xl">
+                Start a conversation with your AI assistant. Ask anything, get instant responses.
+              </p>
+            </div>
+          ) : (
+            <div className="max-w-4xl mx-auto space-y-6">
+              {currentChat.messages.map((message, index) => (
+                <MessageBubble key={message.id} message={message} index={index} />
+              ))}
+              {streamingMessage && (
+                <MessageBubble
+                  message={{ id: 'streaming', role: 'assistant', content: streamingMessage }}
+                  index={currentChat.messages.length}
+                />
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+          )}
+        </div>
+
+        <div className="fixed bottom-0 left-0 md:left-[280px] right-0 p-4 md:p-8 bg-gradient-to-t from-[#030712] via-[#030712]/95 to-transparent">
+          <form onSubmit={handleSendMessage} className="max-w-4xl mx-auto">
+            <div className="relative">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Type your message..."
+                data-testid="message-input"
+                disabled={isLoading}
+                className="w-full bg-gray-900/50 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-4 pr-14 text-base md:text-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 shadow-2xl transition-all disabled:opacity-50"
+              />
+              <button
+                type="submit"
+                disabled={isLoading || !input.trim()}
+                data-testid="send-button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-white transition-colors shadow-lg shadow-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Send className="w-5 h-5" />
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }
