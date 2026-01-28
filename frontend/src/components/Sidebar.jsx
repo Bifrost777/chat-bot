@@ -17,7 +17,7 @@ export default function Sidebar({ chats, onNewChat, onSelectChat, selectedChatId
         <button
           onClick={onNewChat}
           data-testid="new-chat-button"
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-700 text-white hover:from-indigo-500 hover:to-purple-600 transition-all shadow-lg shadow-indigo-500/20 font-medium"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-500 hover:to-pink-500 transition-all shadow-lg shadow-purple-500/30 font-medium"
         >
           <Plus className="w-5 h-5" />
           New Chat
@@ -33,7 +33,7 @@ export default function Sidebar({ chats, onNewChat, onSelectChat, selectedChatId
             data-testid="search-chat-input"
             value={searchQuery}
             onChange={handleSearch}
-            className="w-full pl-10 pr-4 py-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg text-sm text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg text-sm text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
           />
         </div>
       </div>
